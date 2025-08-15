@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTDL - LPI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <!-- React and React Flow dependencies -->
+    <script src="https://unpkg.com/react@17/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/reactflow@11.7.0/dist/reactflow.umd.min.js"></script>
+    <link href="https://unpkg.com/reactflow@11.7.0/dist/style.css" rel="stylesheet" />
+    <link href="/static/css/lpi-flow.css" rel="stylesheet" />
+    <style>
+        /* Tree Topology Styles */
+        .tree-container {
+            padding: 20px;
+            overflow-x: auto;
+        }
+        .tree {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+        .lpi-node {
+            border: 2px solid #2563eb;
+            border-radius: 4px;
+            padding: 15px;
+            background-color: #fff;
+            width: 250px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .lpi-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #1e40af;
+            margin-bottom: 5px;
+        }
+        .lpi-unit {
+            display: inline-block;
+            border: 1px solid #bfdbfe;
+            padding: 3px 10px;
+            border-radius: 12px;
+            background-color: #eff6ff;
+            font-size: 0.8rem;
+            color: #3b82f6;
+            margin-top: 5px;
+        }
+        .tree-node::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -20px;
+            border-left: 2px solid #ccc;
+            height: 100%;
+        }
+        
+        .tree-node::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: -20px;
+            border-top: 2px solid #ccc;
+            width: 20px;
+        }
+        .sub-lpi-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+            position: relative;
+        }
+        .sub-lpi-container:before {
+            content: '';
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            height: 30px;
+            border-left: 2px solid #94a3b8;
+        }
+        .sub-lpi {
+            border: 2px solid #4f46e5;
+            border-radius: 4px;
+            padding: 15px;
+            background-color: #fff;
+            width: 200px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .sub-lpi:before {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            height: 15px;
+            border-left: 2px solid #94a3b8;
+        }
+        .sub-lpi-title {
+            font-weight: bold;
+            color: #4338ca;
+            margin-bottom: 5px;
+        }
+        .sub-lpi-unit {
+            display: inline-block;
+            border: 1px solid #c7d2fe;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background-color: #eef2ff;
+            font-size: 0.75rem;
+            color: #6366f1;
+            margin-top: 5px;
+        }
+        .indicators-container {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+            position: relative;
+        }
+        .indicators-container:before {
+            content: '';
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            height: 30px;
+            border-left: 2px solid #94a3b8;
+        }
+        .indicator {
+            border: 1px solid #64748b;
+            border-radius: 4px;
+            padding: 10px;
+            background-color: #fff;
+            width: 180px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .indicator:before {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            height: 15px;
+            border-left: 2px solid #94a3b8;
+        }
+        .indicator-title {
+            font-weight: bold;
+            color: #334155;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        .indicator-unit {
+            color: #64748b;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+        }
+        .indicator-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 8px;
+            border-top: 1px dashed #e2e8f0;
+            padding-top: 5px;
+        }
+        .indicator-detail {
+            text-align: center;
+        }
+        .indicator-detail-label {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-bottom: 2px;
+        }
+        .indicator-detail-value {
+            font-weight: 500;
+        }
+        .horizontal-connector {
+            position: absolute;
+            top: -15px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: #94a3b8;
+        }
+        .progress-bar {
+            height: 4px;
+            background-color: #e5e7eb;
+            border-radius: 2px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        .progress-value {
+            height: 100%;
+            background-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen">
+        <!-- Sidebar Toggle Button (Fixed) -->
+        <button id="sidebarToggleFixed" class="fixed top-4 left-4 z-50 w-10 h-10 bg-white shadow-lg rounded-full flex items-center justify-center text-gray-600 hover:text-gray-800 hover:shadow-xl transition-all duration-300 opacity-0 pointer-events-none">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+        
+        <!-- Sol Menü (Navigasyon) -->
+        <div id="sidebar" class="w-64 bg-white shadow-md transition-all duration-300 ease-in-out">
+            <!-- Logo -->
+            <div class="flex items-center p-4 border-b">
+                <img src="/static/lpi_logo.png" alt="LPI Logo" class="w-8 h-8 rounded-full mr-3" />
+                <span class="text-xl font-bold">LPI</span>
+                <button id="sidebarToggle" class="ml-auto text-gray-500 hover:text-gray-700 transition-colors">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+            
+            <!-- Menü Öğeleri -->
+            <nav class="mt-4">
+                <a href="/" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-home mr-3"></i>
+                    <span>Home</span>
+                </a>
+                <a href="/lpi" class="flex items-center px-4 py-3 bg-blue-50 text-blue-600 border-l-4 border-blue-600">
+                    <i class="fas fa-chart-line mr-3"></i>
+                    <span>LPI</span>
+                </a>
+                <a href="/todolist" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-tasks mr-3"></i>
+                    <span>ToDoList</span>
+                </a>
+                <a href="/grafikler" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-chart-bar mr-3"></i>
+                    <span>Grafikler</span>
+                </a>
+                <a href="/finance" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-coins mr-3"></i>
+                    <span>Finansal Takip</span>
+                </a>
+            </nav>
+        </div>
+        
+        <!-- Ana İçerik -->
+        <div class="flex-1 overflow-auto">
+            <!-- Üst Kısım (Header) -->
+            <header class="bg-white shadow-sm p-4 flex justify-between items-center">
+                <div>
+                    <h1 class="text-xl font-semibold">LPI (Life Performance Index)</h1>
+                </div>
+                <div class="flex items-center">
+                    <button class="mr-4 text-gray-500 relative">
+                        <i class="fas fa-bell text-xl"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-4 h-4 rounded-full flex items-center justify-center">2</span>
+                    </button>
+                    <form action="/save_all" method="POST" class="mr-4">
+                        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded flex items-center">
+                            <i class="fas fa-save mr-2"></i> Kaydet
+                        </button>
+                    </form>
+                    <div class="flex items-center">
+                        <span class="text-gray-700 mr-2">HU</span>
+                        <span class="font-medium">Hakan Ulusoy</span>
+                        <i class="fas fa-chevron-down ml-2 text-gray-500"></i>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Ana İçerik Alanı -->
+            <main class="p-6">
+                <!-- LPI Ekleme Formu -->
+                <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                    <h2 class="text-lg font-semibold mb-4">Yeni LPI Ekle</h2>
+                    <form id="lpiForm" action="/add_lpi" method="POST" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                            <div class="col-span-2">
+                                <label for="lpi_name" class="block text-sm font-medium text-gray-700 mb-1">LPI Adı</label>
+                                <input type="text" id="lpi_name" name="lpi_name" placeholder="LPI adını girin..." class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div class="flex space-x-2">
+                                <input type="text" id="unit" name="unit" placeholder="Unit" class="px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                                <input type="text" id="sub_lpi" name="sub_lpi" placeholder="SUB-LPI" class="px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                                <input type="text" id="sub_unit" name="sub_unit" placeholder="SUB-Unit" class="px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                            </div>
+                        </div>
+                        
+                        <!-- Dinamik Takip İndikatörleri Alanı -->
+                        <div id="indicators-container">
+                            <div class="indicator-item bg-gray-50 p-4 rounded-lg mb-4">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h3 class="text-md font-medium">Takip İndikatörü #1</h3>
+                                    <button type="button" class="remove-indicator text-red-500 hover:text-red-700" style="display: none;">
+                                        <i class="fas fa-trash"></i> Sil
+                                    </button>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Takip İndikatörü</label>
+                                        <input type="text" name="indicators[0][name]" placeholder="Takip indikatörü..." class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Ölçüm Birimi</label>
+                                        <input type="text" name="indicators[0][measurement_unit]" placeholder="Örn: Puan, Yüzde, Saat..." class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Ölçüm Sıklığı</label>
+                                        <select name="indicators[0][measurement_frequency]" class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                            <option value="daily">Günlük</option>
+                                            <option value="weekly" selected>Haftalık</option>
+                                            <option value="biweekly">İki Haftalık</option>
+                                            <option value="monthly">Aylık</option>
+                                            <option value="quarterly">Üç Aylık</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Başlangıç Değeri</label>
+                                        <input type="number" name="indicators[0][initial_value]" placeholder="0" class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Hedef</label>
+                                        <input type="number" name="indicators[0][target_value]" placeholder="100" class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Açıklama</label>
+                                    <textarea name="indicators[0][description]" rows="2" placeholder="Açıklama..." class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                                </div>
+                                
+                                <!-- To Do List Butonu -->
+                                <div class="mt-3 flex justify-between items-center">
+                                    <button type="button" class="indicator-todo-btn bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded text-sm" data-indicator-index="0">
+                                        <i class="fas fa-tasks mr-2"></i> To Do List
+                                    </button>
+                                    <span class="indicator-todo-count text-sm text-gray-500" data-indicator-index="0">0 görev</span>
+                                </div>
+                                
+                                <!-- To Do List Alanı (Başlangıçta gizli) -->
+                                <div class="indicator-todo-section mt-3 hidden" data-indicator-index="0">
+                                    <div class="bg-white border rounded-lg p-4">
+                                        <h4 class="text-sm font-medium text-gray-700 mb-3">Bu İndikatör İçin Görevler</h4>
+                                        
+                                        <!-- Yeni görev ekleme formu -->
+                                        <div class="mb-3">
+                                            <div class="flex gap-2">
+                                                <input type="text" class="new-todo-input flex-1 px-3 py-2 border rounded text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Yeni görev ekle...">
+                                                <button type="button" class="add-todo-btn bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded text-sm">
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Görev listesi -->
+                                        <div class="todo-list" data-indicator-index="0">
+                                            <!-- Görevler buraya dinamik olarak eklenecek -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Takip İndikatörü Ekle Butonu -->
+                        <div class="flex justify-center">
+                            <button type="button" id="add-indicator" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">
+                                <i class="fas fa-plus mr-2"></i> Takip İndikatörü Ekle
+                            </button>
+                        </div>
+                        
+                        <div>
+                            <label for="dosya" class="block text-sm font-medium text-gray-700 mb-1">Dosya Ekle</label>
+                            <input type="file" id="dosya" name="dosya" class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        
+                        <div class="flex justify-end">
+                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+                                <i class="fas fa-plus mr-2"></i> LPI Ekle
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Form Özeti -->
+                <div id="form-summary" class="bg-white rounded-lg shadow-sm p-6 mb-6 hidden">
+                    <h2 class="text-lg font-semibold mb-4">Form Özeti</h2>
+                    <div class="border rounded-lg overflow-hidden">
+                        <div class="bg-gray-50 p-4 border-b">
+                            <h3 class="text-md font-medium" id="summary-lpi-name">LPI Adı</h3>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                <span class="bg-purple-100 text-purple-800 text-xs font-medium px-2.5 py-0.5 rounded" id="summary-sub-lpi">SUB-LPI</span>
+                                <span class="bg-purple-100 text-purple-800 text-xs font-medium px-2.5 py-0.5 rounded" id="summary-sub-unit">SUB-Unit</span>
+                            </div>
+                        </div>
+                        
+                        <div class="p-4">
+                            <h4 class="font-medium mb-2">Takip İndikatörleri</h4>
+                            <div id="summary-indicators" class="space-y-4">
+                                <!-- Indicators will be added here dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- LPI Listesi -->
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-lg font-semibold">LPI Listem</h2>
+                    </div>
+                    
+                    <!-- Modern Tablo Görünümü -->
+                    <div id="table-view" class="overflow-hidden rounded-lg border border-gray-200 shadow-sm">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead>
+                                    <tr class="bg-gradient-to-r from-blue-50 to-blue-100">
+                                        <th class="group px-6 py-3 text-left">
+                                            <div class="flex items-center text-xs font-medium text-gray-700 uppercase tracking-wider">
+                                                <span>LPI Adı</span>
+                                                <svg class="ml-1 h-4 w-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                                                </svg>
+                                            </div>
+                                        </th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Ölçüm Birimi</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Ölçüm Sıklığı</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Başlangıç</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Hedef</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Güncel</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">İlerleme</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    {% if lpi_list %}
+                                        {% for lpi in lpi_list %}
+                                            <tr class="hover:bg-gray-50 transition-colors">
+                                                <td class="px-6 py-4">
+                                                    <div class="flex items-center">
+                                                        <div class="flex-shrink-0 h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
+                                                            <span class="text-blue-600 font-medium">{{ lpi.unit }}</span>
+                                                        </div>
+                                                        <div class="ml-4">
+                                                            <div class="text-sm font-medium text-gray-900">{{ lpi.name }}</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 text-sm text-gray-500">{{ lpi.measurement_unit }}</td>
+                                                <td class="px-6 py-4 text-sm text-gray-500">{{ lpi.measurement_frequency }}</td>
+                                                <td class="px-6 py-4 text-sm font-medium">{{ lpi.initial_value }}</td>
+                                                <td class="px-6 py-4 text-sm font-medium">{{ lpi.target_value }}</td>
+                                                <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ lpi.current_value }}</td>
+                                                <td class="px-6 py-4">
+                                                    <div class="flex items-center">
+                                                        <div class="w-full bg-gray-200 rounded-full h-2.5 mr-2">
+                                                             <div class="{% if lpi.progress < 30 %}bg-red-500{% elif lpi.progress < 70 %}bg-yellow-500{% else %}bg-green-500{% endif %} h-2.5 rounded-full" style="width: {{ lpi.progress }}%"></div>
+                                                        </div>
+                                                        <span class="text-xs font-medium {% if lpi.progress < 30 %}text-red-500{% elif lpi.progress < 70 %}text-yellow-500{% else %}text-green-500{% endif %}">{{ lpi.progress }}%</span>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 text-sm font-medium">
+                                                    <div class="flex space-x-2">
+                                                        <a href="/edit_lpi/{{ lpi.id }}" class="text-blue-600 hover:text-blue-900">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                        <a href="/delete_lpi/{{ lpi.id }}" class="text-red-600 hover:text-red-900">
+                                                            <i class="fas fa-trash"></i>
+                                                        </a>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            {% if lpi.indicators %}
+                                                {% for indicator in lpi.indicators %}
+                                                    <tr class="bg-gray-50 hover:bg-gray-100 transition-colors">
+                                                        <td class="px-6 py-3 pl-16">
+                                                            <div class="flex items-center">
+                                                                <div class="flex-shrink-0 h-6 w-6 rounded-full bg-gray-200 flex items-center justify-center">
+                                                                    <span class="text-gray-600 text-xs">{{ loop.index }}</span>
+                                                                </div>
+                                                                <div class="ml-3">
+                                                                    <div class="text-sm text-gray-600">{{ indicator.name }}</div>
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                        <td class="px-6 py-3 text-sm text-gray-500">{{ indicator.measurement_unit }}</td>
+                                                        <td class="px-6 py-3 text-sm text-gray-500">{{ indicator.measurement_frequency }}</td>
+                                                        <td class="px-6 py-3 text-sm text-gray-500">{{ indicator.initial_value }}</td>
+                                                        <td class="px-6 py-3 text-sm text-gray-500">{{ indicator.target_value }}</td>
+                                                        <td class="px-6 py-3 text-sm text-gray-500">{{ indicator.current_value }}</td>
+                                                        <td class="px-6 py-3">
+                                                            <div class="flex items-center">
+                                                                <div class="w-full bg-gray-200 rounded-full h-1.5 mr-2">
+                                                                    <div class="{% if indicator.progress < 30 %}bg-red-400{% elif indicator.progress < 70 %}bg-yellow-400{% else %}bg-green-400{% endif %} h-1.5 rounded-full" style="width: {{ indicator.progress }}%"></div>
+                                                                </div>
+                                                                <span class="text-xs {% if indicator.progress < 30 %}text-red-500{% elif indicator.progress < 70 %}text-yellow-500{% else %}text-green-500{% endif %}">{{ indicator.progress }}%</span>
+                                                            </div>
+                                                        </td>
+                                                        <td class="px-6 py-3 text-sm font-medium">
+                                                            <div class="flex space-x-2">
+                                                                <button class="text-blue-600 hover:text-blue-900 data-entry-btn" data-indicator-id="{{ indicator.id if indicator.id else loop.index }}" data-indicator-name="{{ indicator.name }}" data-unit="{{ indicator.unit }}" data-frequency="{{ indicator.measurement_frequency }}">
+                                                                    <i class="fas fa-chart-line"></i>
+                                                                </button>
+                                                                <button class="text-green-600 hover:text-green-900 add-data-btn" data-indicator-id="{{ indicator.id if indicator.id else loop.index }}" data-indicator-name="{{ indicator.name }}" data-unit="{{ indicator.unit }}" data-frequency="{{ indicator.measurement_frequency }}">
+                                                                    <i class="fas fa-plus-circle"></i>
+                                                                </button>
+                                                                <a href="#" class="text-blue-600 hover:text-blue-900">
+                                                                    <i class="fas fa-edit"></i>
+                                                                </a>
+                                                                <a href="#" class="text-red-600 hover:text-red-900">
+                                                                    <i class="fas fa-trash"></i>
+                                                                </a>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                {% endfor %}
+                                            {% endif %}
+                                        {% endfor %}
+                                     {% else %}
+                                        <tr>
+                                            <td colspan="9" class="px-6 py-10 text-center">
+                                                <div class="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                                                    <i class="fas fa-chart-line text-blue-500 text-xl"></i>
+                                                </div>
+                                                <p class="text-gray-500 mb-2">Henüz LPI eklenmemiş.</p>
+                                                <p class="text-gray-400 text-sm">Yeni bir LPI eklemek için yukarıdaki formu kullanabilirsiniz.</p>
+                                            </td>
+                                        </tr>
+                                     {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <!-- ToDoList Modal -->
+    <div id="todoModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <!-- Modal Header -->
+                <div class="flex justify-between items-center mb-4">
+                    <h3 id="todoFormTitle" class="text-lg font-semibold text-gray-900">LPI > Takip İndikatörü > Yeni Görev Ekle</h3>
+                    <button id="closeTodoModal" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <!-- ToDoList Form -->
+                <form id="todoModalForm" class="space-y-4">
+                    <div>
+                        <label for="task_modal" class="block text-sm font-medium text-gray-700 mb-1">Görev Başlığı</label>
+                        <input type="text" id="task_modal" name="task" placeholder="Görev başlığını girin..." class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="priority_modal" class="block text-sm font-medium text-gray-700 mb-1">Öncelik</label>
+                            <select id="priority_modal" name="priority" class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="low">Düşük</option>
+                                <option value="medium" selected>Orta</option>
+                                <option value="high">Yüksek</option>
+                                <option value="perpetual">Perpetual</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="due_date_modal" class="block text-sm font-medium text-gray-700 mb-1">Bitiş Tarihi</label>
+                            <input type="date" id="due_date_modal" name="due_date" class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label for="lpi_subject_modal" class="block text-sm font-medium text-gray-700 mb-1">LPI</label>
+                            <input type="text" id="lpi_subject_modal" name="lpi_subject" placeholder="LPI..." class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" readonly>
+                        </div>
+                        <div>
+                            <label for="responsible_leader_modal" class="block text-sm font-medium text-gray-700 mb-1">Responsible / Leader</label>
+                            <input type="text" id="responsible_leader_modal" name="responsible_leader" placeholder="Responsible / Leader..." class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="support_modal" class="block text-sm font-medium text-gray-700 mb-1">Support</label>
+                            <input type="text" id="support_modal" name="support" placeholder="Support..." class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="start_date_modal" class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+                            <input type="date" id="start_date_modal" name="start_date" class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="target_deadline_date_modal" class="block text-sm font-medium text-gray-700 mb-1">Target Deadline Date</label>
+                            <input type="date" id="target_deadline_date_modal" name="target_deadline_date" class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="son_durum_modal" class="block text-sm font-medium text-gray-700 mb-1">Son Durum</label>
+                            <select id="son_durum_modal" name="son_durum" class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="GO" selected>GO</option>
+                                <option value="PAU">PAU</option>
+                                <option value="STOP">STOP</option>
+                                <option value="Perpetual">Perpetual</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="comment_note_modal" class="block text-sm font-medium text-gray-700 mb-1">Comment/Note</label>
+                            <textarea id="comment_note_modal" name="comment_note" rows="2" placeholder="Görev hakkında notlar..." class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                        </div>
+                    </div>
+                    
+                    <!-- Modal Footer -->
+                    <div class="flex justify-end space-x-3 pt-4 border-t">
+                        <button type="button" id="cancelTodoModal" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded">
+                            İptal
+                        </button>
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+                            <i class="fas fa-plus mr-2"></i> Görev Ekle
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- JavaScript for dynamic form fields, React Flow, Summary and Data Entry -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/static/js/lpi-react-flow.js"></script>
+    <script src="/static/js/lpi-summary.js"></script>
+    <script src="/static/js/lpi-data-entry.js"></script>
+    <script>
+        $(document).ready(function() {
+            let indicatorCount = 1;
+            
+            // Add new indicator
+            $('#add-indicator').click(function() {
+                indicatorCount++;
+                
+                const newIndicator = `
+                    <div class="indicator-item bg-gray-50 p-4 rounded-lg mb-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-md font-medium">Takip İndikatörü #${indicatorCount}</h3>
+                            <button type="button" class="remove-indicator text-red-500 hover:text-red-700">
+                                <i class="fas fa-trash"></i> Sil
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Takip İndikatörü</label>
+                                <input type="text" name="indicators[${indicatorCount-1}][name]" placeholder="Takip indikatörü..." class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Ölçüm Birimi</label>
+                                <input type="text" name="indicators[${indicatorCount-1}][measurement_unit]" placeholder="Örn: Puan, Yüzde, Saat..." class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Ölçüm Sıklığı</label>
+                                <select name="indicators[${indicatorCount-1}][measurement_frequency]" class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="daily">Günlük</option>
+                                    <option value="weekly" selected>Haftalık</option>
+                                    <option value="biweekly">İki Haftalık</option>
+                                    <option value="monthly">Aylık</option>
+                                    <option value="quarterly">Üç Aylık</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Başlangıç Değeri</label>
+                                <input type="number" name="indicators[${indicatorCount-1}][initial_value]" placeholder="0" class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Hedef</label>
+                                <input type="number" name="indicators[${indicatorCount-1}][target_value]" placeholder="100" class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Açıklama</label>
+                            <textarea name="indicators[${indicatorCount-1}][description]" rows="2" placeholder="Açıklama..." class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                        </div>
+                        
+                        <!-- To Do List Butonu -->
+                        <div class="mt-3 flex justify-between items-center">
+                            <button type="button" class="indicator-todo-btn bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded text-sm" data-indicator-index="${indicatorCount-1}">
+                                <i class="fas fa-tasks mr-2"></i> To Do List
+                            </button>
+                            <span class="indicator-todo-count text-sm text-gray-500" data-indicator-index="${indicatorCount-1}">0 görev</span>
+                        </div>
+                        
+                        <!-- To Do List Alanı (Başlangıçta gizli) -->
+                        <div class="indicator-todo-section mt-3 hidden" data-indicator-index="${indicatorCount-1}">
+                            <div class="bg-white border rounded-lg p-4">
+                                <h4 class="text-sm font-medium text-gray-700 mb-3">Bu İndikatör İçin Görevler</h4>
+                                
+                                <!-- Yeni görev ekleme formu -->
+                                <div class="mb-3">
+                                    <div class="flex gap-2">
+                                        <input type="text" class="new-todo-input flex-1 px-3 py-2 border rounded text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Yeni görev ekle...">
+                                        <button type="button" class="add-todo-btn bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded text-sm">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Görev listesi -->
+                                <div class="todo-list" data-indicator-index="${indicatorCount-1}">
+                                    <!-- Görevler buraya dinamik olarak eklenecek -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                $('#indicators-container').append(newIndicator);
+                
+                // Show remove button on first indicator if we have more than one
+                if (indicatorCount > 1) {
+                    $('.remove-indicator').show();
+                }
+            });
+            
+            // Remove indicator (using event delegation for dynamically added elements)
+            $(document).on('click', '.remove-indicator', function() {
+                $(this).closest('.indicator-item').remove();
+                indicatorCount--;
+                
+                // Hide remove button on the first indicator if only one remains
+                if (indicatorCount === 1) {
+                    $('.remove-indicator').hide();
+                }
+                
+                // Renumber the indicators for display purposes
+                $('.indicator-item').each(function(index) {
+                    $(this).find('h3').text(`Takip İndikatörü #${index + 1}`);
+                });
+                
+                // Update the form field names to maintain sequential indices
+                updateIndicatorIndices();
+            });
+            
+            // Function to update indices in form field names
+            function updateIndicatorIndices() {
+                $('.indicator-item').each(function(index) {
+                    $(this).find('input, select, textarea').each(function() {
+                        const name = $(this).attr('name');
+                        if (name) {
+                            const newName = name.replace(/indicators\[(\d+)\]/, `indicators[${index}]`);
+                            $(this).attr('name', newName);
+                        }
+                    });
+                });
+            }
+            
+            // Form submission handling
+            $('#lpiForm').submit(function(e) {
+                e.preventDefault();
+                
+                // Collect form data
+                const formData = $(this).serializeArray();
+                const jsonData = {};
+                
+                // Process form data into structured JSON
+                formData.forEach(item => {
+                    // Handle indicators array
+                    if (item.name.includes('indicators')) {
+                        if (!jsonData.indicators) {
+                            jsonData.indicators = [];
+                        }
+                        
+                        const matches = item.name.match(/indicators\[(\d+)\]\[(.+)\]/);
+                        if (matches) {
+                            const index = parseInt(matches[1]);
+                            const field = matches[2];
+                            
+                            if (!jsonData.indicators[index]) {
+                                jsonData.indicators[index] = {};
+                            }
+                            
+                            jsonData.indicators[index][field] = item.value;
+                        }
+                    } else {
+                        // Handle regular form fields
+                        jsonData[item.name] = item.value;
+                    }
+                });
+                
+                // Send data to server
+                $.ajax({
+                    url: '/add_lpi',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(jsonData),
+                    success: function(response) {
+                        window.location.href = '/lpi';
+                    },
+                    error: function(error) {
+                        console.error('Error submitting form:', error);
+                        alert('Form gönderilirken bir hata oluştu.');
+                    }
+                });
+            });
+            
+            // Toggle between table and tree views
+            $('#toggle-view').click(function() {
+                $('#table-view').addClass('hidden');
+                $('#tree-view').removeClass('hidden');
+            });
+            
+            $('#toggle-view-back').click(function() {
+                $('#tree-view').addClass('hidden');
+                $('#table-view').removeClass('hidden');
+            });
+            
+            // To Do List işlevselliği
+            let indicatorTodos = {}; // Her indikatör için görevleri saklamak için
+            let currentIndicatorIndex = null; // Şu anda açık olan indikatör indeksi
+            
+            // To Do List butonuna tıklama - ToDoList formunu aç
+            $(document).on('click', '.indicator-todo-btn', function() {
+                const indicatorIndex = $(this).data('indicator-index');
+                const indicatorName = $(this).closest('.indicator-item').find('input[name*="[name]"]').val() || `Takip İndikatörü #${parseInt(indicatorIndex) + 1}`;
+                
+                currentIndicatorIndex = indicatorIndex;
+                
+                // LPI bilgisini form başlığında göster
+                $('#todoFormTitle').text(`LPI > ${indicatorName} > Yeni Görev Ekle`);
+                
+                // LPI alanını otomatik doldur
+                $('#lpi_subject_modal').val(indicatorName);
+                
+                // Modal'ı aç
+                $('#todoModal').removeClass('hidden');
+                
+                // Form alanlarını temizle (LPI hariç)
+                $('#task_modal').val('');
+                $('#priority_modal').val('medium');
+                $('#due_date_modal').val('');
+                $('#responsible_leader_modal').val('');
+                $('#support_modal').val('');
+                $('#start_date_modal').val('');
+                $('#target_deadline_date_modal').val('');
+                $('#son_durum_modal').val('GO');
+                $('#comment_note_modal').val('');
+                
+                // İlk input'a focus
+                $('#task_modal').focus();
+            });
+            
+            // Modal kapatma işlevleri
+            $('#closeTodoModal, #cancelTodoModal').click(function() {
+                $('#todoModal').addClass('hidden');
+                currentIndicatorIndex = null;
+            });
+            
+            // Modal dışına tıklandığında kapatma
+            $('#todoModal').click(function(e) {
+                if (e.target === this) {
+                    $('#todoModal').addClass('hidden');
+                    currentIndicatorIndex = null;
+                }
+            });
+            
+            // ESC tuşu ile modal kapatma
+            $(document).keydown(function(e) {
+                if (e.key === 'Escape' && !$('#todoModal').hasClass('hidden')) {
+                    $('#todoModal').addClass('hidden');
+                    currentIndicatorIndex = null;
+                }
+            });
+            
+            // ToDoList form gönderme
+            $('#todoModalForm').submit(function(e) {
+                e.preventDefault();
+                
+                // Form verilerini topla
+                const formData = {
+                    task: $('#task_modal').val().trim(),
+                    priority: $('#priority_modal').val(),
+                    due_date: $('#due_date_modal').val(),
+                    lpi_subject: $('#lpi_subject_modal').val(),
+                    responsible_leader: $('#responsible_leader_modal').val(),
+                    support: $('#support_modal').val(),
+                    start_date: $('#start_date_modal').val(),
+                    target_deadline_date: $('#target_deadline_date_modal').val(),
+                    son_durum: $('#son_durum_modal').val(),
+                    comment_note: $('#comment_note_modal').val(),
+                    indicator_index: currentIndicatorIndex // İndikatör bağlantısı için
+                };
+                
+                // Görev başlığı kontrolü
+                if (!formData.task) {
+                    alert('Lütfen görev başlığını girin.');
+                    $('#task_modal').focus();
+                    return;
+                }
+                
+                // Backend'e gönder
+                $.ajax({
+                    url: '/add_task',
+                    type: 'POST',
+                    data: formData,
+                    success: function(response) {
+                        // Başarı mesajı
+                        alert('Görev başarıyla eklendi!');
+                        
+                        // Modal'ı kapat
+                        $('#todoModal').addClass('hidden');
+                        currentIndicatorIndex = null;
+                        
+                        // İndikatör görev sayısını güncelle (opsiyonel)
+                        if (currentIndicatorIndex !== null) {
+                            updateTodoCount(currentIndicatorIndex);
+                        }
+                        
+                        // Sayfayı yenile veya görev listesini güncelle
+                        // window.location.reload(); // İsteğe bağlı
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Görev ekleme hatası:', error);
+                        alert('Görev eklenirken bir hata oluştu. Lütfen tekrar deneyin.');
+                    }
+                });
+            });
+            
+            // Yeni görev ekleme (eski basit versiyon - şimdi modal kullanıyoruz)
+            $(document).on('click', '.add-todo-btn', function() {
+                const indicatorIndex = $(this).closest('.indicator-todo-section').data('indicator-index');
+                const todoInput = $(this).siblings('.new-todo-input');
+                const todoText = todoInput.val().trim();
+                
+                if (todoText === '') {
+                    alert('Lütfen bir görev girin.');
+                    return;
+                }
+                
+                // İndikatör için görev listesi yoksa oluştur
+                if (!indicatorTodos[indicatorIndex]) {
+                    indicatorTodos[indicatorIndex] = [];
+                }
+                
+                // Yeni görev objesi
+                const newTodo = {
+                    id: Date.now(),
+                    text: todoText,
+                    completed: false,
+                    createdAt: new Date().toLocaleString('tr-TR')
+                };
+                
+                // Görev listesine ekle
+                indicatorTodos[indicatorIndex].push(newTodo);
+                
+                // Input'u temizle
+                todoInput.val('');
+                
+                // Görev listesini güncelle
+                updateTodoList(indicatorIndex);
+                updateTodoCount(indicatorIndex);
+            });
+            
+            // Enter tuşu ile görev ekleme
+            $(document).on('keypress', '.new-todo-input', function(e) {
+                if (e.which === 13) { // Enter tuşu
+                    $(this).siblings('.add-todo-btn').click();
+                }
+            });
+            
+            // Görev tamamlama/geri alma
+            $(document).on('change', '.todo-checkbox', function() {
+                const indicatorIndex = $(this).closest('.indicator-todo-section').data('indicator-index');
+                const todoId = parseInt($(this).data('todo-id'));
+                const isCompleted = $(this).is(':checked');
+                
+                // Görev durumunu güncelle
+                const todo = indicatorTodos[indicatorIndex].find(t => t.id === todoId);
+                if (todo) {
+                    todo.completed = isCompleted;
+                    updateTodoList(indicatorIndex);
+                    updateTodoCount(indicatorIndex);
+                }
+            });
+            
+            // Görev silme
+            $(document).on('click', '.delete-todo-btn', function() {
+                const indicatorIndex = $(this).closest('.indicator-todo-section').data('indicator-index');
+                const todoId = parseInt($(this).data('todo-id'));
+                
+                if (confirm('Bu görevi silmek istediğinizden emin misiniz?')) {
+                    // Görev listesinden sil
+                    indicatorTodos[indicatorIndex] = indicatorTodos[indicatorIndex].filter(t => t.id !== todoId);
+                    
+                    // Görev listesini güncelle
+                    updateTodoList(indicatorIndex);
+                    updateTodoCount(indicatorIndex);
+                }
+            });
+            
+            // Görev listesini güncelleme fonksiyonu
+            function updateTodoList(indicatorIndex) {
+                const todoList = $(`.todo-list[data-indicator-index="${indicatorIndex}"]`);
+                const todos = indicatorTodos[indicatorIndex] || [];
+                
+                if (todos.length === 0) {
+                    todoList.html('<p class="text-gray-500 text-sm text-center py-4">Henüz görev eklenmemiş.</p>');
+                    return;
+                }
+                
+                let todoHtml = '';
+                todos.forEach(todo => {
+                    const completedClass = todo.completed ? 'line-through text-gray-500' : '';
+                    const checkedAttr = todo.completed ? 'checked' : '';
+                    
+                    todoHtml += `
+                        <div class="flex items-center justify-between p-2 border-b border-gray-100 last:border-b-0">
+                            <div class="flex items-center flex-1">
+                                <input type="checkbox" class="todo-checkbox mr-3" data-todo-id="${todo.id}" ${checkedAttr}>
+                                <div class="flex-1">
+                                    <span class="text-sm ${completedClass}">${todo.text}</span>
+                                    <div class="text-xs text-gray-400">${todo.createdAt}</div>
+                                </div>
+                            </div>
+                            <button type="button" class="delete-todo-btn text-red-500 hover:text-red-700 ml-2" data-todo-id="${todo.id}">
+                                <i class="fas fa-trash text-xs"></i>
+                            </button>
+                        </div>
+                    `;
+                });
+                
+                todoList.html(todoHtml);
+            }
+            
+            // Görev sayısını güncelleme fonksiyonu
+            function updateTodoCount(indicatorIndex) {
+                const todos = indicatorTodos[indicatorIndex] || [];
+                const completedCount = todos.filter(t => t.completed).length;
+                const totalCount = todos.length;
+                
+                const countElement = $(`.indicator-todo-count[data-indicator-index="${indicatorIndex}"]`);
+                countElement.text(`${completedCount}/${totalCount} görev`);
+            }
+            
+            // İndikatör indekslerini güncelleme fonksiyonunu genişlet
+            const originalUpdateIndicatorIndices = updateIndicatorIndices;
+            updateIndicatorIndices = function() {
+                originalUpdateIndicatorIndices();
+                
+                // To Do List elementlerinin indekslerini de güncelle
+                $('.indicator-item').each(function(index) {
+                    $(this).find('.indicator-todo-btn, .indicator-todo-count, .indicator-todo-section, .todo-list').each(function() {
+                        $(this).attr('data-indicator-index', index);
+                    });
+                });
+                
+                // Görev verilerini yeni indekslere göre yeniden düzenle
+                const newIndicatorTodos = {};
+                $('.indicator-item').each(function(index) {
+                    const oldIndex = Object.keys(indicatorTodos)[index];
+                    if (oldIndex && indicatorTodos[oldIndex]) {
+                        newIndicatorTodos[index] = indicatorTodos[oldIndex];
+                    }
+                });
+                indicatorTodos = newIndicatorTodos;
+                
+                // Görev sayılarını güncelle
+                Object.keys(indicatorTodos).forEach(index => {
+                    updateTodoCount(index);
+                });
+            };
+        });
+
+        // Sidebar Toggle Functionality
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebarToggleFixed = document.getElementById('sidebarToggleFixed');
+        const chevronIcon = sidebarToggle.querySelector('i');
+        
+        function toggleSidebar() {
+            if (sidebar.classList.contains('w-64')) {
+                // Hide sidebar
+                sidebar.classList.remove('w-64');
+                sidebar.classList.add('w-0', 'overflow-hidden');
+                chevronIcon.classList.remove('fa-chevron-left');
+                chevronIcon.classList.add('fa-chevron-right');
+                
+                // Show fixed toggle button
+                sidebarToggleFixed.classList.remove('opacity-0', 'pointer-events-none');
+                sidebarToggleFixed.classList.add('opacity-100', 'pointer-events-auto');
+            } else {
+                // Show sidebar
+                sidebar.classList.remove('w-0', 'overflow-hidden');
+                sidebar.classList.add('w-64');
+                chevronIcon.classList.remove('fa-chevron-right');
+                chevronIcon.classList.add('fa-chevron-left');
+                
+                // Hide fixed toggle button
+                sidebarToggleFixed.classList.remove('opacity-100', 'pointer-events-auto');
+                sidebarToggleFixed.classList.add('opacity-0', 'pointer-events-none');
+            }
+        }
+        
+        // Event listeners for both buttons
+        sidebarToggle.addEventListener('click', toggleSidebar);
+        sidebarToggleFixed.addEventListener('click', toggleSidebar);
+    </script>
+</body>
+</html>

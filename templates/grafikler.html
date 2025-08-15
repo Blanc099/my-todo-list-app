@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTDL - Grafikler</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js kütüphanesi -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- ApexCharts kütüphanesi -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen">
+        <!-- Sidebar Toggle Button (Fixed) -->
+        <button id="sidebarToggleFixed" class="fixed top-4 left-4 z-50 w-10 h-10 bg-white shadow-lg rounded-full flex items-center justify-center text-gray-600 hover:text-gray-800 hover:shadow-xl transition-all duration-300 opacity-0 pointer-events-none">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+        
+        <!-- Sol Menü (Navigasyon) -->
+        <div id="sidebar" class="w-64 bg-white shadow-md transition-all duration-300 ease-in-out">
+            <!-- Logo -->
+            <div class="flex items-center p-4 border-b">
+                <img src="/static/lpi_logo.png" alt="LPI Logo" class="w-8 h-8 rounded-full mr-3" />
+                <span class="text-xl font-bold">LPI</span>
+                <button id="sidebarToggle" class="ml-auto text-gray-500 hover:text-gray-700 transition-colors">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+            
+            <!-- Menü Öğeleri -->
+            <nav class="mt-4">
+                <a href="/" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-home mr-3"></i>
+                    <span>Home</span>
+                </a>
+                <a href="/lpi" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-chart-line mr-3"></i>
+                    <span>LPI</span>
+                </a>
+                <a href="/todolist" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-tasks mr-3"></i>
+                    <span>ToDoList</span>
+                </a>
+                <a href="/grafikler" class="flex items-center px-4 py-3 bg-blue-50 text-blue-600 border-l-4 border-blue-600">
+                    <i class="fas fa-chart-bar mr-3"></i>
+                    <span>Grafikler</span>
+                </a>
+                <a href="/finance" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-coins mr-3"></i>
+                    <span>Finansal Takip</span>
+                </a>
+            </nav>
+        </div>
+        
+        <!-- Ana İçerik -->
+        <div class="flex-1 overflow-auto">
+            <!-- Üst Kısım (Header) -->
+            <header class="bg-white shadow-sm p-4 flex justify-between items-center">
+                <div>
+                    <h1 class="text-xl font-semibold">Grafikler</h1>
+                </div>
+                <div class="flex items-center">
+                    <button class="mr-4 text-gray-500 relative">
+                        <i class="fas fa-bell text-xl"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-4 h-4 rounded-full flex items-center justify-center">2</span>
+                    </button>
+                    <form action="/save_all" method="POST" class="mr-4">
+                        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded flex items-center">
+                            <i class="fas fa-save mr-2"></i> Kaydet
+                        </button>
+                    </form>
+                    <div class="flex items-center">
+                        <span class="text-gray-700 mr-2">HU</span>
+                        <span class="font-medium">Hakan Ulusoy</span>
+                        <i class="fas fa-chevron-down ml-2 text-gray-500"></i>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Ana İçerik Alanı -->
+            <main class="p-6">
+                <!-- Grafik Filtreleme -->
+                <div class="bg-white rounded-lg shadow-sm p-4 mb-6">
+                    <div class="flex flex-wrap items-center justify-between">
+                        <div class="flex space-x-2 mb-2 sm:mb-0">
+                            <button class="px-4 py-2 bg-blue-600 text-white rounded-md">Tümü</button>
+                            <button class="px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200">Görevler</button>
+                            <button class="px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200">Verimlilik</button>
+                            <button class="px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200">Hedefler</button>
+                        </div>
+                        <div class="flex space-x-2">
+                            <select class="px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option>Son 7 Gün</option>
+                                <option>Son 30 Gün</option>
+                                <option>Son 3 Ay</option>
+                                <option>Son 1 Yıl</option>
+                            </select>
+                            <button class="px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200">
+                                <i class="fas fa-download mr-1"></i> Dışa Aktar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Görev Tamamlama Oranları -->
+                <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-lg font-semibold">Görev Tamamlama Oranları</h2>
+                        <div class="flex items-center text-sm text-gray-500">
+                            <span class="inline-block w-3 h-3 bg-blue-500 rounded-full mr-1"></span>
+                            <span class="mr-4">Tamamlanan</span>
+                            <span class="inline-block w-3 h-3 bg-gray-300 rounded-full mr-1"></span>
+                            <span>Bekleyen</span>
+                        </div>
+                    </div>
+                    <div class="h-80">
+                        <canvas id="taskCompletionChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Zaman Kullanımı ve Kategori Performansı -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <!-- Zaman Kullanımı -->
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <h2 class="text-lg font-semibold mb-6">Zaman Kullanımı</h2>
+                        <div class="h-64">
+                            <canvas id="timeUsageChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Kategori Performansı -->
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <h2 class="text-lg font-semibold mb-6">Kategori Performansı</h2>
+                        <div class="h-64">
+                            <canvas id="categoryPerformanceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- İlerleme Trendleri -->
+                <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-lg font-semibold">İlerleme Trendleri</h2>
+                        <div class="flex space-x-2">
+                            <button class="px-3 py-1 text-sm bg-blue-50 text-blue-600 rounded-full">Günlük</button>
+                            <button class="px-3 py-1 text-sm text-gray-500 hover:bg-gray-50 rounded-full">Haftalık</button>
+                            <button class="px-3 py-1 text-sm text-gray-500 hover:bg-gray-50 rounded-full">Aylık</button>
+                        </div>
+                    </div>
+                    <div class="h-80">
+                        <div id="progressTrendsChart"></div>
+                    </div>
+                </div>
+                
+                <!-- Görev Dağılımı ve Öncelik Analizi -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Görev Dağılımı -->
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <h2 class="text-lg font-semibold mb-6">Görev Dağılımı</h2>
+                        <div class="h-64">
+                            <canvas id="taskDistributionChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Öncelik Analizi -->
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <h2 class="text-lg font-semibold mb-6">Öncelik Analizi</h2>
+                        <div class="h-64">
+                            <canvas id="priorityAnalysisChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        // Görev Tamamlama Oranları Grafiği
+        const taskCompletionChart = new Chart(
+            document.getElementById('taskCompletionChart'),
+            {
+                type: 'bar',
+                data: {
+                    labels: ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'],
+                    datasets: [
+                        {
+                            label: 'Tamamlanan',
+                            data: [5, 7, 4, 6, 8, 3, 2],
+                            backgroundColor: 'rgb(59, 130, 246)',
+                            barPercentage: 0.6,
+                            categoryPercentage: 0.7
+                        },
+                        {
+                            label: 'Bekleyen',
+                            data: [2, 1, 3, 2, 1, 1, 0],
+                            backgroundColor: 'rgb(229, 231, 235)',
+                            barPercentage: 0.6,
+                            categoryPercentage: 0.7
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            stacked: true
+                        },
+                        y: {
+                            stacked: true,
+                            beginAtZero: true
+                        }
+                    }
+                }
+            }
+        );
+        
+        // Zaman Kullanımı Grafiği
+        const timeUsageChart = new Chart(
+            document.getElementById('timeUsageChart'),
+            {
+                type: 'pie',
+                data: {
+                    labels: ['Üretken Çalışma', 'Toplantılar', 'Molalar', 'Planlama', 'Diğer'],
+                    datasets: [
+                        {
+                            data: [45, 20, 15, 10, 10],
+                            backgroundColor: [
+                                'rgb(59, 130, 246)',
+                                'rgb(16, 185, 129)',
+                                'rgb(245, 158, 11)',
+                                'rgb(239, 68, 68)',
+                                'rgb(107, 114, 128)'
+                            ]
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            }
+        );
+        
+        // Kategori Performansı Grafiği
+        const categoryPerformanceChart = new Chart(
+            document.getElementById('categoryPerformanceChart'),
+            {
+                type: 'radar',
+                data: {
+                    labels: ['İş', 'Kişisel', 'Eğitim', 'Sağlık', 'Sosyal', 'Finans'],
+                    datasets: [
+                        {
+                            label: 'Tamamlama Oranı',
+                            data: [85, 70, 60, 90, 75, 65],
+                            backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                            borderColor: 'rgb(59, 130, 246)',
+                            pointBackgroundColor: 'rgb(59, 130, 246)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgb(59, 130, 246)'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                stepSize: 20
+                            }
+                        }
+                    }
+                }
+            }
+        );
+        
+        // Görev Dağılımı Grafiği
+        const taskDistributionChart = new Chart(
+            document.getElementById('taskDistributionChart'),
+            {
+                type: 'doughnut',
+                data: {
+                    labels: ['İş', 'Kişisel', 'Eğitim', 'Sağlık', 'Sosyal', 'Finans'],
+                    datasets: [
+                        {
+                            data: [35, 20, 15, 10, 10, 10],
+                            backgroundColor: [
+                                'rgb(59, 130, 246)',
+                                'rgb(16, 185, 129)',
+                                'rgb(245, 158, 11)',
+                                'rgb(239, 68, 68)',
+                                'rgb(107, 114, 128)',
+                                'rgb(124, 58, 237)'
+                            ]
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            }
+        );
+        
+        // Öncelik Analizi Grafiği
+        const priorityAnalysisChart = new Chart(
+            document.getElementById('priorityAnalysisChart'),
+            {
+                type: 'bar',
+                data: {
+                    labels: ['Yüksek', 'Orta', 'Düşük'],
+                    datasets: [
+                        {
+                            label: 'Tamamlanan',
+                            data: [8, 12, 6],
+                            backgroundColor: 'rgb(59, 130, 246)'
+                        },
+                        {
+                            label: 'Bekleyen',
+                            data: [4, 6, 10],
+                            backgroundColor: 'rgb(229, 231, 235)'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            stacked: true
+                        },
+                        y: {
+                            stacked: true,
+                            beginAtZero: true
+                        }
+                    }
+                }
+            }
+        );
+        
+        // İlerleme Trendleri Grafiği (ApexCharts)
+        const progressTrendsOptions = {
+            series: [
+                {
+                    name: 'Tamamlanan Görevler',
+                    data: [30, 40, 35, 50, 49, 60, 70, 91, 125, 150, 160, 175, 180, 170, 160]
+                },
+                {
+                    name: 'Verimlilik Puanı',
+                    data: [60, 65, 63, 70, 72, 75, 78, 80, 82, 85, 87, 90, 92, 90, 88]
+                }
+            ],
+            chart: {
+                height: 350,
+                type: 'line',
+                toolbar: {
+                    show: false
+                }
+            },
+            colors: ['#3b82f6', '#10b981'],
+            dataLabels: {
+                enabled: false
+            },
+            stroke: {
+                curve: 'smooth',
+                width: 3
+            },
+            grid: {
+                borderColor: '#e0e0e0',
+                row: {
+                    colors: ['#f3f3f3', 'transparent'],
+                    opacity: 0.5
+                }
+            },
+            markers: {
+                size: 5
+            },
+            xaxis: {
+                categories: ['1 Oca', '2 Oca', '3 Oca', '4 Oca', '5 Oca', '6 Oca', '7 Oca', '8 Oca', '9 Oca', '10 Oca', '11 Oca', '12 Oca', '13 Oca', '14 Oca', '15 Oca'],
+                title: {
+                    text: 'Tarih'
+                }
+            },
+            yaxis: [
+                {
+                    title: {
+                        text: 'Tamamlanan Görevler'
+                    },
+                    min: 0
+                },
+                {
+                    opposite: true,
+                    title: {
+                        text: 'Verimlilik Puanı'
+                    },
+                    min: 0,
+                    max: 100
+                }
+            ],
+            legend: {
+                position: 'top',
+                horizontalAlign: 'right'
+            }
+        };
+
+        const progressTrendsChart = new ApexCharts(document.querySelector("#progressTrendsChart"), progressTrendsOptions);
+        progressTrendsChart.render();
+
+        // Sidebar Toggle Functionality
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebarToggleFixed = document.getElementById('sidebarToggleFixed');
+        const chevronIcon = sidebarToggle.querySelector('i');
+        
+        function toggleSidebar() {
+            if (sidebar.classList.contains('w-64')) {
+                // Hide sidebar
+                sidebar.classList.remove('w-64');
+                sidebar.classList.add('w-0', 'overflow-hidden');
+                chevronIcon.classList.remove('fa-chevron-left');
+                chevronIcon.classList.add('fa-chevron-right');
+                
+                // Show fixed toggle button
+                sidebarToggleFixed.classList.remove('opacity-0', 'pointer-events-none');
+                sidebarToggleFixed.classList.add('opacity-100', 'pointer-events-auto');
+            } else {
+                // Show sidebar
+                sidebar.classList.remove('w-0', 'overflow-hidden');
+                sidebar.classList.add('w-64');
+                chevronIcon.classList.remove('fa-chevron-right');
+                chevronIcon.classList.add('fa-chevron-left');
+                
+                // Hide fixed toggle button
+                sidebarToggleFixed.classList.remove('opacity-100', 'pointer-events-auto');
+                sidebarToggleFixed.classList.add('opacity-0', 'pointer-events-none');
+            }
+        }
+        
+        // Event listeners for both buttons
+        sidebarToggle.addEventListener('click', toggleSidebar);
+        sidebarToggleFixed.addEventListener('click', toggleSidebar);
+    </script>
+</body>
+</html>

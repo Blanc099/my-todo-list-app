@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f4f4f4; }
+        button { padding: 5px 10px; margin: 2px; }
+    </style>
+</head>
+<body>
+
+    <h2>To-Do List</h2>
+
+    <input type="text" id="subject" placeholder="Task Name">
+    <input type="text" id="explanation" placeholder="Explanation">
+    <button onclick="addTask()">Add Task</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Subject</th>
+                <th>Explanation</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="task-list">
+            {% for task in tasks %}
+            <tr data-id="{{ loop.index0 }}">
+                <td>{{ loop.index0 }}</td>
+                <td contenteditable="true">{{ task['Subject / Project / Task.'] }}</td>
+                <td contenteditable="true">{{ task['Explanation'] }}</td>
+                <td>
+                    <button onclick="updateTask({{ loop.index0 }})">Update</button>
+                    <button onclick="deleteTask({{ loop.index0 }})">Delete</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        function addTask() {
+            var subject = $("#subject").val();
+            var explanation = $("#explanation").val();
+            
+            $.post("/add", JSON.stringify({ "Subject / Project / Task.": subject, "Explanation": explanation }), function(data) {
+                alert(data.message);
+                location.reload();
+            }, "json");
+        }
+
+        function updateTask(id) {
+            var row = $("tr[data-id='" + id + "']");
+            var subject = row.find("td:eq(1)").text();
+            var explanation = row.find("td:eq(2)").text();
+
+            $.post("/update/" + id, JSON.stringify({ "Subject / Project / Task.": subject, "Explanation": explanation }), function(data) {
+                alert(data.message);
+            }, "json");
+        }
+
+        function deleteTask(id) {
+            $.ajax({
+                url: "/delete/" + id,
+                type: "DELETE",
+                success: function(data) {
+                    alert(data.message);
+                    location.reload();
+                }
+            });
+        }
+    </script>
+
+</body>
+</html>

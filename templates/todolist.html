@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTDL - ToDoList</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen">
+        <!-- Sidebar Toggle Button (Fixed) -->
+        <button id="sidebarToggleFixed" class="fixed top-4 left-4 z-50 w-10 h-10 bg-white shadow-lg rounded-full flex items-center justify-center text-gray-600 hover:text-gray-800 hover:shadow-xl transition-all duration-300 opacity-0 pointer-events-none">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+        
+        <!-- Sol Menü (Navigasyon) -->
+        <div id="sidebar" class="w-64 bg-white shadow-md transition-all duration-300 ease-in-out">
+            <!-- Logo -->
+            <div class="flex items-center p-4 border-b">
+                <img src="/static/lpi_logo.png" alt="LPI Logo" class="w-8 h-8 rounded-full mr-3" />
+                <span class="text-xl font-bold">LPI</span>
+                <button id="sidebarToggle" class="ml-auto text-gray-500 hover:text-gray-700 transition-colors">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+            
+            <!-- Menü Öğeleri -->
+            <nav class="mt-4">
+                <a href="/" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-home mr-3"></i>
+                    <span>Home</span>
+                </a>
+                <a href="/lpi" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-chart-line mr-3"></i>
+                    <span>LPI</span>
+                </a>
+                <a href="/todolist" class="flex items-center px-4 py-3 bg-blue-50 text-blue-600 border-l-4 border-blue-600">
+                    <i class="fas fa-tasks mr-3"></i>
+                    <span>ToDoList</span>
+                </a>
+                <a href="/grafikler" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-chart-bar mr-3"></i>
+                    <span>Grafikler</span>
+                </a>
+                <a href="/finance" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-coins mr-3"></i>
+                    <span>Finansal Takip</span>
+                </a>
+            </nav>
+        </div>
+        
+        <!-- Ana İçerik -->
+        <div class="flex-1 overflow-auto">
+            <!-- Üst Kısım (Header) -->
+            <header class="bg-white shadow-sm p-4 flex justify-between items-center">
+                <div>
+                    <h1 class="text-xl font-semibold">ToDoList</h1>
+                </div>
+                <div class="flex items-center">
+                    <button class="mr-4 text-gray-500 relative">
+                        <i class="fas fa-bell text-xl"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-4 h-4 rounded-full flex items-center justify-center">2</span>
+                    </button>
+                    <form action="/save_all" method="POST" class="mr-4">
+                        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded flex items-center">
+                            <i class="fas fa-save mr-2"></i> Kaydet
+                        </button>
+                    </form>
+                    <div class="flex items-center">
+                        <span class="text-gray-700 mr-2">HU</span>
+                        <span class="font-medium">Hakan Ulusoy</span>
+                        <i class="fas fa-chevron-down ml-2 text-gray-500"></i>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Ana İçerik Alanı -->
+            <main class="p-6">
+                <!-- Görev Ekleme Formu -->
+                <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                    <h2 class="text-lg font-semibold mb-4">{% if edited_task %}Görev Düzenle{% else %}Yeni Görev Ekle{% endif %}</h2>
+                    <form action="{% if edited_task %}/update_task/{{ edited_task.id }}{% else %}/add_task{% endif %}" method="POST" class="space-y-4">
+                        <div>
+                            <label for="task" class="block text-sm font-medium text-gray-700 mb-1">Görev Başlığı</label>
+                            <input type="text" id="task" name="task" placeholder="Görev başlığını girin..." class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" value="{% if edited_task %}{{ edited_task.title }}{% endif %}">
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="priority" class="block text-sm font-medium text-gray-700 mb-1">Öncelik</label>
+                                <select id="priority" name="priority" class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="low" {% if edited_task and edited_task.priority == 'low' %}selected{% endif %}>Düşük</option>
+                                    <option value="medium" {% if not edited_task or edited_task.priority == 'medium' %}selected{% endif %}>Orta</option>
+                                    <option value="high" {% if edited_task and edited_task.priority == 'high' %}selected{% endif %}>Yüksek</option>
+                                    <option value="perpetual" {% if edited_task and edited_task.priority == 'perpetual' %}selected{% endif %}>Perpetual</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="due_date" class="block text-sm font-medium text-gray-700 mb-1">Bitiş Tarihi</label>
+                                <input type="date" id="due_date" name="due_date" class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" value="{% if edited_task and edited_task.due_date %}{{ edited_task.due_date }}{% endif %}">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label for="lpi_subject" class="block text-sm font-medium text-gray-700 mb-1">LPI</label>
+                                <input type="text" id="lpi_subject" name="lpi_subject" placeholder="LPI..." class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" value="{% if edited_task %}{{ edited_task.lpi_subject }}{% endif %}">
+                            </div>
+                            <div>
+                                <label for="responsible_leader" class="block text-sm font-medium text-gray-700 mb-1">Responsible / Leader</label>
+                                <input type="text" id="responsible_leader" name="responsible_leader" placeholder="Responsible / Leader..." class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" value="{% if edited_task %}{{ edited_task.responsible_leader }}{% endif %}">
+                            </div>
+                            <div>
+                                <label for="support" class="block text-sm font-medium text-gray-700 mb-1">Support</label>
+                                <input type="text" id="support" name="support" placeholder="Support..." class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" value="{% if edited_task %}{{ edited_task.support }}{% endif %}">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="start_date" class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+                                <input type="date" id="start_date" name="start_date" class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" value="{% if edited_task and edited_task.start_date %}{{ edited_task.start_date }}{% endif %}">
+                            </div>
+                            <div>
+                                <label for="target_deadline_date" class="block text-sm font-medium text-gray-700 mb-1">Target Deadline Date</label>
+                                <input type="date" id="target_deadline_date" name="target_deadline_date" class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" value="{% if edited_task and edited_task.target_deadline_date %}{{ edited_task.target_deadline_date }}{% endif %}">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="son_durum" class="block text-sm font-medium text-gray-700 mb-1">Son Durum</label>
+                                <select id="son_durum" name="son_durum" class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="GO" {% if edited_task and edited_task.son_durum == 'GO' %}selected{% endif %}>GO</option>
+                                    <option value="PAU" {% if edited_task and edited_task.son_durum == 'PAU' %}selected{% endif %}>PAU</option>
+                                    <option value="STOP" {% if edited_task and edited_task.son_durum == 'STOP' %}selected{% endif %}>STOP</option>
+                                    <option value="Perpetual" {% if edited_task and edited_task.son_durum == 'Perpetual' %}selected{% endif %}>Perpetual</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="comment_note" class="block text-sm font-medium text-gray-700 mb-1">Comment/Note</label>
+                                <textarea id="comment_note" name="comment_note" rows="2" placeholder="Görev hakkında notlar..." class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">{% if edited_task %}{{ edited_task.comment_note }}{% endif %}</textarea>
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            {% if edited_task %}
+                            <a href="/todolist" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded mr-2">
+                                İptal
+                            </a>
+                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+                                <i class="fas fa-save mr-2"></i> Görevi Güncelle
+                            </button>
+                            {% else %}
+                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+                                <i class="fas fa-plus mr-2"></i> Görev Ekle
+                            </button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Görev Listesi -->
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-lg font-semibold">Görevlerim</h2>
+                        <div class="flex space-x-2">
+                            <div class="relative">
+                                <button id="sortButton" class="px-3 py-1 text-sm border rounded hover:bg-gray-50 flex items-center">
+                                    <i class="fas fa-sort mr-1"></i> Sırala
+                                </button>
+                                <div id="sortDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10">
+                                    <ul class="py-1">
+                                        <li><a href="/todolist?sort=priority" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Priority</a></li>
+                                        <li><a href="/todolist?sort=due_date" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Due Date</a></li>
+                                        <li><a href="/todolist?sort=lpi" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">LPI</a></li>
+                                        <li><a href="/todolist?sort=responsible" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Responsible / Leader</a></li>
+                                        <li><a href="/todolist?sort=support" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Support</a></li>
+                                        <li><a href="/todolist?sort=start_date" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Start Date</a></li>
+                                        <li><a href="/todolist?sort=target_date" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Target Deadline Date</a></li>
+                                        <li><a href="/todolist?sort=completion_date" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Completion Date</a></li>
+                                        <li><a href="/todolist?sort=son_durum" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Son Durum</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Görev Tabları -->
+                    <div class="border-b mb-4">
+                        <div class="flex">
+                            <a href="/todolist" class="px-4 py-2 border-b-2 {% if not durum_filter %} border-blue-500 text-blue-600 font-medium {% else %} border-transparent text-gray-500 hover:text-gray-700 {% endif %}">Tümü</a>
+                            <a href="/todolist?durum=GO" class="px-4 py-2 border-b-2 {% if durum_filter == 'GO' %} border-blue-500 text-blue-600 font-medium {% else %} border-transparent text-gray-500 hover:text-gray-700 {% endif %}">GO</a>
+                            <a href="/todolist?durum=PAU" class="px-4 py-2 border-b-2 {% if durum_filter == 'PAU' %} border-blue-500 text-blue-600 font-medium {% else %} border-transparent text-gray-500 hover:text-gray-700 {% endif %}">PAU</a>
+                            <a href="/todolist?durum=STOP" class="px-4 py-2 border-b-2 {% if durum_filter == 'STOP' %} border-blue-500 text-blue-600 font-medium {% else %} border-transparent text-gray-500 hover:text-gray-700 {% endif %}">STOP</a>
+                            <a href="/todolist?durum=Perpetual" class="px-4 py-2 border-b-2 {% if durum_filter == 'Perpetual' %} border-blue-500 text-blue-600 font-medium {% else %} border-transparent text-gray-500 hover:text-gray-700 {% endif %}">Perpetual</a>
+                            <a href="/todolist?durum=GO_Perpetual" class="px-4 py-2 border-b-2 {% if durum_filter == 'GO_Perpetual' %} border-blue-500 text-blue-600 font-medium {% else %} border-transparent text-gray-500 hover:text-gray-700 {% endif %}">GO/Perpetuale</a>
+                            <a href="/todolist?durum=Completed" class="px-4 py-2 border-b-2 {% if durum_filter == 'Completed' %} border-blue-500 text-blue-600 font-medium {% else %} border-transparent text-gray-500 hover:text-gray-700 {% endif %}">Completed</a>
+                        </div>
+                    </div>
+                    
+                    <!-- Görev Listesi -->
+                    {% if tasks %}
+                        <div class="">
+                        <table class="w-full border-collapse border border-gray-200 table-fixed text-sm">
+                            <thead class="sticky top-0 z-10 bg-gray-200">
+                                <tr>
+                                    <th class="border border-gray-300 px-2 py-2 w-1/5 text-left text-gray-700">Task</th>
+                                    <th class="border border-gray-300 px-2 py-2 w-[8%] text-left text-gray-700">Priority</th>
+                                    <th class="border border-gray-300 px-2 py-2 w-[9%] text-left text-gray-700">Due Date</th>
+                                    <th class="border border-gray-300 px-2 py-2 w-[8%] text-left text-gray-700">LPI</th>
+                                    <th class="border border-gray-300 px-2 py-2 w-[12%] text-left text-gray-700">Responsible / Leader</th>
+                                    <th class="border border-gray-300 px-2 py-2 w-[12%] text-left text-gray-700">Support</th>
+                                    <th class="border border-gray-300 px-2 py-2 w-[9%] text-left text-gray-700">Start Date</th>
+                                    <th class="border border-gray-300 px-2 py-2 w-[9%] text-left text-gray-700">Target Deadline Date</th>
+                                    <th class="border border-gray-300 px-2 py-2 w-1/5 text-left text-gray-700">Comment/Note</th>
+                                    <th class="border border-gray-300 px-2 py-2 w-[8%] text-left text-gray-700">Son Durum</th>
+                                    <th class="border border-gray-300 px-2 py-2 w-[8%] text-left text-gray-700">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for task in tasks %}
+                                <tr>
+                                    <td class="border border-gray-300 px-2 py-2 text-gray-800 whitespace-normal overflow-hidden text-overflow-ellipsis">{{ task.title }}</td>
+                                    <td class="border border-gray-300 px-2 py-2 text-gray-800 whitespace-normal overflow-hidden text-overflow-ellipsis">
+                                        {% if task.priority == 'high' %}
+                                            <span class="px-1 py-0.5 bg-red-100 text-red-800 rounded-full text-xs">Yüksek</span>
+                                        {% elif task.priority == 'medium' %}
+                                            <span class="px-1 py-0.5 bg-yellow-100 text-yellow-800 rounded-full text-xs">Orta</span>
+                                        {% elif task.priority == 'low' %}
+                                            <span class="px-1 py-0.5 bg-green-100 text-green-800 rounded-full text-xs">Düşük</span>
+                                        {% elif task.priority == 'perpetual' %}
+                                            <span class="px-1 py-0.5 bg-purple-100 text-purple-800 rounded-full text-xs">Perpetual</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="border border-gray-300 px-2 py-2 text-gray-800 whitespace-normal overflow-hidden text-overflow-ellipsis">{{ task.due_date }}</td>
+                                    <td class="border border-gray-300 px-2 py-2 text-gray-800 whitespace-normal overflow-hidden text-overflow-ellipsis">{{ task.lpi_subject }}</td>
+                                    <td class="border border-gray-300 px-2 py-2 text-gray-800 whitespace-normal overflow-hidden text-overflow-ellipsis">{{ task.responsible_leader }}</td>
+                                    <td class="border border-gray-300 px-2 py-2 text-gray-800 whitespace-normal overflow-hidden text-overflow-ellipsis">{{ task.support }}</td>
+                                    <td class="border border-gray-300 px-2 py-2 text-gray-800 whitespace-normal overflow-hidden text-overflow-ellipsis">{{ task.start_date }}</td>
+                                    <td class="border border-gray-300 px-2 py-2 text-gray-800 whitespace-normal overflow-hidden text-overflow-ellipsis">{{ task.target_deadline_date }}</td>
+                                    <td class="border border-gray-300 px-2 py-2 text-gray-800 whitespace-normal overflow-hidden text-overflow-ellipsis">{{ task.comment_note }}</td>
+                                    <td class="border border-gray-300 px-2 py-2 text-gray-800 whitespace-normal overflow-hidden text-overflow-ellipsis">
+                                        {% if task.son_durum == 'GO' %}
+                                            <span class="px-1 py-0.5 bg-green-100 text-green-800 rounded-full text-xs">GO</span>
+                                        {% elif task.son_durum == 'PAU' %}
+                                            <span class="px-1 py-0.5 bg-yellow-100 text-yellow-800 rounded-full text-xs">PAU</span>
+                                        {% elif task.son_durum == 'STOP' %}
+                                            <span class="px-1 py-0.5 bg-red-100 text-red-800 rounded-full text-xs">STOP</span>
+                                        {% elif task.son_durum == 'Perpetual' %}
+                                            <span class="px-1 py-0.5 bg-purple-100 text-purple-800 rounded-full text-xs">Perpetual</span>
+                                        {% else %}
+                                            {{ task.son_durum }}
+                                        {% endif %}
+                                    </td>
+                                    <td class="border border-gray-300 px-2 py-2 text-gray-800 whitespace-normal">
+                                        {% if not task.completed %}
+                                        <a href="/complete_task/{{ task.id }}" class="text-green-600 hover:text-green-800 mr-2">Complete</a>
+                                        <a href="/edit_task/{{ task.id }}" class="text-blue-600 hover:text-blue-800 mr-2">Edit</a>
+                                        {% endif %}
+                                        <a href="/delete_task/{{ task.id }}" class="text-red-600 hover:text-red-800">Delete</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-12">
+                            <div class="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-tasks text-blue-500 text-xl"></i>
+                            </div>
+                            <h3 class="text-lg font-medium text-gray-900 mb-1">Henüz görev yok</h3>
+                            <p class="text-gray-500">Yeni bir görev ekleyerek başlayın.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Sayfanın en altına JavaScript ekleyelim -->
+    <script>
+        // Sırala düğmesini işlevsel hale getirme
+        document.addEventListener('DOMContentLoaded', function() {
+            const sortButton = document.getElementById('sortButton');
+            const sortDropdown = document.getElementById('sortDropdown');
+            
+            sortButton.addEventListener('click', function() {
+                sortDropdown.classList.toggle('hidden');
+            });
+            
+            // Dropdown dışına tıklandığında menüyü kapatma
+            document.addEventListener('click', function(event) {
+                if (!sortButton.contains(event.target) && !sortDropdown.contains(event.target)) {
+                    sortDropdown.classList.add('hidden');
+                }
+            });
+
+            // Sidebar Toggle Functionality
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebarToggleFixed = document.getElementById('sidebarToggleFixed');
+            const chevronIcon = sidebarToggle.querySelector('i');
+            
+            function toggleSidebar() {
+                if (sidebar.classList.contains('w-64')) {
+                    // Hide sidebar
+                    sidebar.classList.remove('w-64');
+                    sidebar.classList.add('w-0', 'overflow-hidden');
+                    chevronIcon.classList.remove('fa-chevron-left');
+                    chevronIcon.classList.add('fa-chevron-right');
+                    
+                    // Show fixed toggle button
+                    sidebarToggleFixed.classList.remove('opacity-0', 'pointer-events-none');
+                    sidebarToggleFixed.classList.add('opacity-100', 'pointer-events-auto');
+                } else {
+                    // Show sidebar
+                    sidebar.classList.remove('w-0', 'overflow-hidden');
+                    sidebar.classList.add('w-64');
+                    chevronIcon.classList.remove('fa-chevron-right');
+                    chevronIcon.classList.add('fa-chevron-left');
+                    
+                    // Hide fixed toggle button
+                    sidebarToggleFixed.classList.remove('opacity-100', 'pointer-events-auto');
+                    sidebarToggleFixed.classList.add('opacity-0', 'pointer-events-none');
+                }
+            }
+            
+            // Event listeners for both buttons
+            sidebarToggle.addEventListener('click', toggleSidebar);
+            sidebarToggleFixed.addEventListener('click', toggleSidebar);
+        });
+    </script>
+</body>
+</html>

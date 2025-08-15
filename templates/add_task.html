@@ -1,0 +1,27 @@
+<form method="POST" action="{{ url_for('add_task') }}">
+    <label for="task">Task Title:</label>
+    <input type="text" id="task" name="task" required>
+    
+    <label for="lpi_subject">LPI Subject:</label>
+    <input type="text" id="lpi_subject" name="lpi_subject">
+    
+    <label for="responsible_leader">Responsible / Leader:</label>
+    <input type="text" id="responsible_leader" name="responsible_leader">
+    
+    <label for="support">Support:</label>
+    <input type="text" id="support" name="support">
+    
+    <label for="prompt">Prompt:</label>
+    <input type="text" id="prompt" name="prompt">
+    
+    <label for="start_date">Start Date:</label>
+    <input type="date" id="start_date" name="start_date">
+    
+    <label for="target_deadline_date">Target Deadline Date:</label>
+    <input type="date" id="target_deadline_date" name="target_deadline_date">
+    
+    <label for="comment_note">Comment/Note:</label>
+    <textarea id="comment_note" name="comment_note"></textarea>
+    
+    <button type="submit">Add Task</button>
+</form>

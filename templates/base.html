@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LPI Uygulaması{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen">
+        <!-- Sol Menü (Navigasyon) -->
+        <div class="w-64 bg-white shadow-md">
+            <!-- Logo -->
+            <div class="flex items-center p-4 border-b">
+                <img src="/static/lpi_logo.png" alt="LPI Logo" class="w-8 h-8 rounded-full mr-3" />
+                <span class="text-xl font-bold">LPI</span>
+            </div>
+            <!-- Menü Öğeleri -->
+            <nav class="mt-4">
+                <a href="/" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-home mr-3"></i>
+                    <span>Home</span>
+                </a>
+                <a href="/lpi" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-chart-line mr-3"></i>
+                    <span>LPI</span>
+                </a>
+                <a href="/todolist" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-tasks mr-3"></i>
+                    <span>ToDoList</span>
+                </a>
+                <a href="/grafikler" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-chart-bar mr-3"></i>
+                    <span>Grafikler</span>
+                </a>
+                <a href="/finance" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-coins mr-3"></i>
+                    <span>Finansal Takip</span>
+                </a>
+            </nav>
+        </div>
+        <!-- Ana İçerik -->
+        <div class="flex-1 overflow-auto">
+            <!-- Üst Kısım (Header) -->
+            <header class="bg-white shadow-sm p-4 flex justify-between items-center">
+                <div>
+                    {% block header_title %}{% endblock %}
+                </div>
+                <div class="flex items-center">
+                    <button class="mr-4 text-gray-500 relative">
+                        <i class="fas fa-bell text-xl"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-4 h-4 rounded-full flex items-center justify-center">2</span>
+                    </button>
+                    <form action="/save_all" method="POST" class="mr-4">
+                        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded flex items-center">
+                            <i class="fas fa-save mr-2"></i> Kaydet
+                        </button>
+                    </form>
+                    <div class="flex items-center">
+                        <span class="text-gray-700 mr-2">HU</span>
+                        <span class="font-medium">Hakan Ulusoy</span>
+                        <i class="fas fa-chevron-down ml-2 text-gray-500"></i>
+                    </div>
+                </div>
+            </header>
+            <main class="p-6">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    {% block extra_js %}{% endblock %}
+</body>
+</html> 

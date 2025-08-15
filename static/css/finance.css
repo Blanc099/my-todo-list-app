@@ -1,0 +1,103 @@
+/* Finansal Takip CSS */
+.finance-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px;
+  font-family: 'Inter', Arial, sans-serif;
+}
+.finance-summary {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.summary-card {
+  flex: 1 1 0;
+  background: #f3f4f6;
+  border-radius: 8px;
+  padding: 18px 20px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 1px 4px #0001;
+}
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+#finance-form label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.98rem;
+  gap: 4px;
+}
+#finance-form input, #finance-form select {
+  padding: 7px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 5px;
+  font-size: 1rem;
+}
+#finance-form button[type="submit"] {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  padding: 8px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 22px;
+  align-self: flex-end;
+  transition: background 0.2s;
+}
+#finance-form button[type="submit"]:hover {
+  background: #1d4ed8;
+}
+.form-error {
+  color: #dc2626;
+  font-size: 0.98rem;
+  margin-top: 2px;
+  min-height: 20px;
+}
+.finance-table-wrapper {
+  overflow-x: auto;
+  margin-bottom: 24px;
+}
+#finance-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+#finance-table th, #finance-table td {
+  border: 1px solid #e5e7eb;
+  padding: 8px 10px;
+  text-align: center;
+}
+#finance-table th {
+  background: #f1f5f9;
+  font-weight: 600;
+}
+#finance-table tr:nth-child(even) {
+  background: #f9fafb;
+}
+.finance-graph {
+  margin-top: 32px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 18px 10px 10px 10px;
+  box-shadow: 0 1px 4px #0001;
+}
+@media (max-width: 700px) {
+  .finance-summary {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .form-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .finance-container {
+    padding: 8px;
+  }
+} 

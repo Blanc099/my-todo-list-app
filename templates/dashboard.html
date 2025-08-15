@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTDL Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen">
+        <!-- Sidebar Toggle Button (Fixed) -->
+        <button id="sidebarToggleFixed" class="fixed top-4 left-4 z-50 w-10 h-10 bg-white shadow-lg rounded-full flex items-center justify-center text-gray-600 hover:text-gray-800 hover:shadow-xl transition-all duration-300 opacity-0 pointer-events-none">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+        
+        <!-- Sol Menü (Navigasyon) -->
+        <div id="sidebar" class="w-64 bg-white shadow-md transition-all duration-300 ease-in-out">
+            <!-- Logo -->
+            <div class="flex items-center p-4 border-b">
+                <img src="/static/lpi_logo.png" alt="LPI Logo" class="w-8 h-8 rounded-full mr-3" />
+                <span class="text-xl font-bold">LPI</span>
+                <button id="sidebarToggle" class="ml-auto text-gray-500 hover:text-gray-700 transition-colors">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+            
+            <!-- Menü Öğeleri -->
+            <nav class="mt-4">
+                <a href="#" class="flex items-center px-4 py-3 bg-blue-50 text-blue-600 border-l-4 border-blue-600">
+                    <i class="fas fa-home mr-3"></i>
+                    <span>Home</span>
+                </a>
+                <a href="/lpi" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-chart-line mr-3"></i>
+                    <span>LPI</span>
+                </a>
+                <a href="/todolist" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-tasks mr-3"></i>
+                    <span>ToDoList</span>
+                </a>
+                <a href="/grafikler" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-chart-bar mr-3"></i>
+                    <span>Grafikler</span>
+                </a>
+                <a href="/finance" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50">
+                    <i class="fas fa-coins mr-3"></i>
+                    <span>Finansal Takip</span>
+                </a>
+            </nav>
+        </div>
+        
+        <!-- Ana İçerik -->
+        <div class="flex-1 overflow-auto">
+            <!-- Üst Kısım (Header) -->
+            <header class="bg-white shadow-sm p-4 flex justify-between items-center">
+                <div class="flex items-center">
+                    <span class="text-gray-600">{{ current_date }}</span>
+                </div>
+                <div class="flex items-center">
+                    <button class="mr-4 text-gray-500 relative">
+                        <i class="fas fa-bell text-xl"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-4 h-4 rounded-full flex items-center justify-center">2</span>
+                    </button>
+                    <form action="/save_all" method="POST" class="mr-4">
+                        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded flex items-center">
+                            <i class="fas fa-save mr-2"></i> Kaydet
+                        </button>
+                    </form>
+                    <div class="flex items-center">
+                        <span class="text-gray-700 mr-2">HU</span>
+                        <span class="font-medium">Hakan Ulusoy</span>
+                        <i class="fas fa-chevron-down ml-2 text-gray-500"></i>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Ana İçerik Alanı -->
+            <main class="p-6">
+                <!-- Karşılama Mesajı ve Motivasyon Mesajı -->
+                <div class="mb-8">
+                    <h1 class="text-2xl font-bold text-gray-800">Welcome, {{ username }}!</h1>
+                    <p class="text-gray-600">Here are your latest updates for MTDL.</p>
+                    <div class="mt-3 p-3 bg-blue-50 rounded-lg border border-blue-100">
+                        <p class="text-blue-700 italic">{{ motivation_message }}</p>
+                    </div>
+                </div>
+                
+                <!-- Günlük Görev Özeti -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-white rounded-lg shadow-sm p-4 flex flex-col items-center justify-center">
+                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-2">
+                            <i class="fas fa-check text-blue-600"></i>
+                        </div>
+                        <h3 class="font-semibold text-lg">{{ completed_tasks }}</h3>
+                        <p class="text-gray-500 text-sm">Tamamlanan Görevler</p>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-sm p-4 flex flex-col items-center justify-center">
+                        <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mb-2">
+                            <i class="fas fa-spinner text-yellow-600"></i>
+                        </div>
+                        <h3 class="font-semibold text-lg">{{ pending_tasks }}</h3>
+                        <p class="text-gray-500 text-sm">Bekleyen Görevler</p>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-sm p-4 flex flex-col items-center justify-center">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mb-2">
+                            <i class="fas fa-chart-line text-green-600"></i>
+                        </div>
+                        <h3 class="font-semibold text-lg">{{ productivity_score }}%</h3>
+                        <p class="text-gray-500 text-sm">Verimlilik Puanı</p>
+                    </div>
+                </div>
+                
+                <!-- Hızlı Görev Ekleme Formu -->
+                <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+                    <h2 class="text-lg font-semibold mb-4">Hızlı Görev Ekle</h2>
+                    <form action="/add_task" method="POST" class="flex">
+                        <input type="text" name="task" placeholder="Yeni görev ekle..." class="flex-grow px-4 py-2 border rounded-l focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-r">
+                            <i class="fas fa-plus mr-2"></i> Ekle
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Yaklaşan Görevler -->
+                <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-semibold">Yaklaşan Görevler</h2>
+                        <a href="/todolist" class="text-blue-600 hover:underline text-sm">Tümünü Gör</a>
+                    </div>
+                    
+                    {% if upcoming_tasks %}
+                        <ul class="divide-y">
+                            {% for task in upcoming_tasks %}
+                                <li class="py-3 flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <span class="w-2 h-2 rounded-full {% if task.priority == 'high' %}bg-red-500{% elif task.priority == 'medium' %}bg-yellow-500{% else %}bg-green-500{% endif %} mr-3"></span>
+                                        <span class="text-gray-800">{{ task.title }}</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <span class="text-sm text-gray-500 mr-3">{{ task.due_date }}</span>
+                                        <a href="/complete_task/{{ task.id }}" class="text-gray-400 hover:text-green-600">
+                                            <i class="fas fa-check-circle"></i>
+                                        </a>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="text-center py-8">
+                            <p class="text-gray-500">Yaklaşan görev bulunmuyor.</p>
+                            <p class="text-sm text-gray-400 mt-2">Yeni görev eklemek için yukarıdaki formu kullanabilirsiniz.</p>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Tamamlanan Görevler Listesi -->
+                <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-semibold">Tamamlanan Görevler</h2>
+                        <span class="text-sm text-gray-500">Son 7 gün</span>
+                    </div>
+                    
+                    {% set completed_tasks_list = [] %}
+                    {% for task in tasks %}
+                        {% if task.completed %}
+                            {% set _ = completed_tasks_list.append(task) %}
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if completed_tasks_list %}
+                        <ul class="divide-y">
+                            {% for task in completed_tasks_list %}
+                                <li class="py-3 flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <span class="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center mr-3">
+                                            <i class="fas fa-check text-green-600 text-xs"></i>
+                                        </span>
+                                        <span class="text-gray-800 line-through">{{ task.title }}</span>
+                                    </div>
+                                    <span class="text-sm text-gray-500">{{ task.created_at }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="text-center py-8">
+                            <p class="text-gray-500">Henüz tamamlanan görev bulunmuyor.</p>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Verimlilik İpuçları -->
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h2 class="text-lg font-semibold mb-4">Verimlilik İpuçları</h2>
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <div class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center mr-3 mt-0.5">
+                                <i class="fas fa-lightbulb text-blue-600 text-xs"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-medium text-gray-800">Pomodoro Tekniği</h3>
+                                <p class="text-gray-600 text-sm">25 dakika odaklanmış çalışma, 5 dakika mola vererek verimliliğinizi artırın.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center mr-3 mt-0.5">
+                                <i class="fas fa-lightbulb text-blue-600 text-xs"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-medium text-gray-800">2 Dakika Kuralı</h3>
+                                <p class="text-gray-600 text-sm">2 dakikadan az sürecek görevleri hemen tamamlayın, ertelemeyin.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center mr-3 mt-0.5">
+                                <i class="fas fa-lightbulb text-blue-600 text-xs"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-medium text-gray-800">Önceliklendirme</h3>
+                                <p class="text-gray-600 text-sm">Görevlerinizi önem ve aciliyet durumuna göre sıralayın.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- JavaScript for Sidebar Toggle -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebarToggleFixed = document.getElementById('sidebarToggleFixed');
+            const chevronIcon = sidebarToggle.querySelector('i');
+            
+            function toggleSidebar() {
+                if (sidebar.classList.contains('w-64')) {
+                    // Hide sidebar
+                    sidebar.classList.remove('w-64');
+                    sidebar.classList.add('w-0', 'overflow-hidden');
+                    chevronIcon.classList.remove('fa-chevron-left');
+                    chevronIcon.classList.add('fa-chevron-right');
+                    
+                    // Show fixed toggle button
+                    sidebarToggleFixed.classList.remove('opacity-0', 'pointer-events-none');
+                    sidebarToggleFixed.classList.add('opacity-100', 'pointer-events-auto');
+                } else {
+                    // Show sidebar
+                    sidebar.classList.remove('w-0', 'overflow-hidden');
+                    sidebar.classList.add('w-64');
+                    chevronIcon.classList.remove('fa-chevron-right');
+                    chevronIcon.classList.add('fa-chevron-left');
+                    
+                    // Hide fixed toggle button
+                    sidebarToggleFixed.classList.remove('opacity-100', 'pointer-events-auto');
+                    sidebarToggleFixed.classList.add('opacity-0', 'pointer-events-none');
+                }
+            }
+            
+            // Event listeners for both buttons
+            sidebarToggle.addEventListener('click', toggleSidebar);
+            sidebarToggleFixed.addEventListener('click', toggleSidebar);
+        });
+    </script>
+</body>
+</html> 
